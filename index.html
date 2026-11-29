@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instrumen Pengawasan BPD — Permendagri 73/2020 Kecamatan Sirampog</title>
+<link rel="icon" type="image/svg+xml" href="https://kaligiri-maju.com/favicon.png">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --primary:#0f4c75; --secondary:#3282b8; --accent:#bbe1fa;
+    --bg:#eef4f8; --card:#ffffff; --text:#1b262c; --muted:#5a6b78;
+    --border:#d7e3ec; --ok:#1e8449; --no:#c0392b; --warn:#b9770e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:18px}
+  .container{max-width:960px;margin:0 auto}
+
+  /* Header */
+  .header{background:linear-gradient(135deg,#0f4c75,#3282b8 60%,#45aaf2);color:#fff;padding:2.2rem 2rem;border-radius:18px;box-shadow:0 12px 28px rgba(15,76,117,.28);position:relative;overflow:hidden}
+  .header::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;background:rgba(255,255,255,.08);border-radius:50%}
+  .header h1{font-size:1.7rem;font-weight:700;letter-spacing:.2px}
+  .header p{opacity:.92;font-size:.95rem;margin-top:4px}
+  .badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:5px 14px;border-radius:30px;font-size:.78rem;margin-top:14px;font-weight:600}
+
+  /* Progress bar */
+  .progress-wrap{background:var(--card);border-radius:14px;padding:16px 20px;margin:18px 0;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .progress-top{display:flex;justify-content:space-between;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:8px}
+  .bar{height:10px;background:var(--accent);border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#1e8449,#27ae60);border-radius:6px;transition:width .35s ease}
+
+  /* Tabs */
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:6px;scrollbar-width:thin}
+  .tab-btn{flex-shrink:0;background:#fff;border:1px solid var(--border);padding:11px 20px;border-radius:40px;cursor:pointer;font-weight:600;font-size:.86rem;color:#5a6b78;transition:.2s;white-space:nowrap}
+  .tab-btn:hover{border-color:var(--secondary);color:var(--secondary)}
+  .tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 6px 14px rgba(15,76,117,.3)}
+
+  /* Card & Section */
+  .card{background:var(--card);border-radius:16px;padding:26px;box-shadow:0 4px 14px rgba(0,0,0,.05);border:1px solid var(--border);margin-bottom:22px}
+  .card > h2{color:var(--primary);font-size:1.18rem;margin-bottom:6px}
+  .card > .subtitle{font-size:.85rem;color:var(--muted);margin-bottom:18px}
+
+  .group{margin:24px 0 10px;padding:14px 18px;background:linear-gradient(90deg,#e8f2f9,#f5fafd);border-left:5px solid var(--secondary);border-radius:10px}
+  .group h3{font-size:1rem;color:var(--primary);font-weight:700}
+  .group .cat-count{font-size:.78rem;color:var(--muted);margin-top:2px}
+
+  .indicator{padding:16px 0;border-bottom:1px dashed var(--border)}
+  .indicator:last-child{border-bottom:none}
+  .ind-text{font-weight:500;font-size:.93rem;display:flex;gap:10px;align-items:flex-start;color:#243b4a}
+  .ind-text .num{flex-shrink:0;background:var(--accent);color:var(--primary);min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;font-size:.75rem;font-weight:700}
+  .controls{display:flex;gap:10px;margin:10px 0 8px 34px;flex-wrap:wrap}
+  .opt{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;font-size:.88rem;font-weight:600;color:#5a6b78;transition:.15s;user-select:none;background:#fff}
+  .opt input{display:none}
+  .opt:hover{background:#f2f8fc}
+  .opt.sel-ya{border-color:var(--ok);background:#e9f7ef;color:var(--ok)}
+  .opt.sel-tidak{border-color:var(--no);background:#fdedec;color:var(--no)}
+  .opt .dot{width:12px;height:12px;border-radius:50%;background:#cfd8dc;transition:.15s}
+  .opt.sel-ya .dot{background:var(--ok)}
+  .opt.sel-tidak .dot{background:var(--no)}
+
+  textarea{width:calc(100% - 34px);margin-left:34px;padding:10px 13px;border:1px solid var(--border);border-radius:9px;font-family:inherit;font-size:.85rem;resize:vertical;min-height:52px;background:#fbfdfe;transition:.15s}
+  textarea:focus{outline:none;border-color:var(--secondary);box-shadow:0 0 0 3px rgba(50,130,184,.13);background:#fff}
+
+    /* Sticky action bar */
+  .actions{position:sticky;bottom:14px;display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;background:rgba(238,244,248,.92);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:14px;padding:14px;margin-top:8px}
+  .btn{padding:12px 24px;border-radius:11px;font-weight:700;font-size:.9rem;cursor:pointer;border:none;transition:.15s}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;box-shadow:0 6px 16px rgba(127,29,29,.30)}
+  .btn-outline{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+  .btn-danger{background:#fff;color:var(--no);border:1.5px solid var(--no)}
+  .btn:hover{filter:brightness(1.05)}
+
+  /* ===== Menu Mobile (FAB) ===== */
+  .fab-menu{display:none}
+  .fab-backdrop{position:fixed;inset:0;background:rgba(10,30,45,.45);backdrop-filter:blur(3px);z-index:80;opacity:0;visibility:hidden;transition:.25s}
+  .fab-backdrop.show{opacity:1;visibility:visible}
+  .fab-panel{position:fixed;right:16px;bottom:88px;z-index:81;display:flex;flex-direction:column;gap:10px;align-items:flex-end;}
+  .fab-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);width:150px;border-radius:11px;padding:10px 18px 10px 14px;font-weight:700;font-size:.86rem;color:var(--primary);box-shadow:0 8px 22px rgba(15,76,117,.18);cursor:pointer;transform:translateY(12px) scale(.96);opacity:0;transition:.22s;white-space:nowrap}
+  .fab-item .ic{font-size:1.05rem}
+  .fab-backdrop.show ~ .fab-panel .fab-item,
+  .fab-panel.show .fab-item{transform:translateY(0) scale(1);opacity:1}
+  .fab-panel .fab-item:nth-child(1){transition-delay:.02s}
+  .fab-panel .fab-item:nth-child(2){transition-delay:.05s}
+  .fab-panel .fab-item:nth-child(3){transition-delay:.08s}
+  .fab-panel .fab-item:nth-child(4){transition-delay:.11s}
+  .fab-panel .fab-item:nth-child(5){transition-delay:.14s}
+  .fab-panel .fab-item.danger{color:var(--no);border-color:var(--no)}
+  .fab-toggle{width:58px;height:58px;border-radius:50%;border:none;background:linear-gradient(135deg,#0f4c75,#3282b8);color:#fff;font-size:1.5rem;box-shadow:0 10px 24px rgba(15,76,117,.4);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;z-index:82}
+  .fab-toggle.open{transform:rotate(45deg)}
+
+  @media(max-width:640px){
+    .actions{display:none !important}
+    .fab-menu{display:block}
+  }
+
+  .note-info{background:#eaf4fb;border-left:4px solid var(--secondary);border-radius:8px;padding:12px 16px;font-size:.83rem;color:#274b66;margin-bottom:18px}
+
+  /* Modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(10,30,45,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:99}
+  .modal-bg.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .modal-head h3{color:var(--primary);font-size:1.1rem}
+  .modal-body{padding:18px 22px;overflow-y:auto;flex:1}
+  .modal-body pre{white-space:pre-wrap;font-family:'Consolas','Courier New',monospace;font-size:.78rem;line-height:1.55;background:#f7fafc;border-radius:10px;padding:16px;border:1px solid var(--border)}
+  .modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+  .x-btn{background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--muted);line-height:1}
+
+  @media(max-width:640px){
+    .header h1{font-size:1.32rem}
+    .card{padding:18px}
+    .controls, textarea{margin-left:0;width:100%}
+    .opt{flex:1;justify-content:center}
+  }
+
+/* ===== Panel Grafik ===== */
+.chart-panel{
+  display:grid;
+  grid-template-columns:1fr 1.4fr;
+  gap:16px;
+  margin-bottom:22px;
+}
+.chart-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:18px 20px;
+  box-shadow:0 4px 14px rgba(0,0,0,.05);
+  display:flex;
+  flex-direction:column;
+}
+.chart-card h3{
+  font-size:.92rem;
+  color:var(--primary);
+  margin-bottom:10px;
+  font-weight:700;
+}
+.chart-box{position:relative;flex:1;min-height:180px}
+.chart-box.donut{max-height:200px}
+.chart-box.bar{min-height:220px}
+.chart-legend{
+  display:flex;flex-wrap:wrap;gap:10px 16px;
+  margin-top:10px;font-size:.8rem;color:var(--muted);
+}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.chart-legend i{
+  width:11px;height:11px;border-radius:3px;display:inline-block;
+}
+@media(max-width:760px){
+  .chart-panel{grid-template-columns:1fr}
+}
+
+/* ===== Splash / Sambutan ===== */
+.splash-bg{
+  position:fixed;inset:0;z-index:999;
+  background:rgba(8,32,52,.72);
+  backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  padding:18px;
+  opacity:0;visibility:hidden;
+  transition:opacity .35s ease, visibility .35s ease;
+}
+.splash-bg.show{opacity:1;visibility:visible}
+.splash-card{
+  background:#fff;border-radius:20px;max-width:560px;width:100%;
+  max-height:92vh;display:flex;flex-direction:column;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+  overflow:hidden;
+  transform:translateY(18px) scale(.97);
+  transition:transform .35s cubic-bezier(.2,.8,.3,1);
+}
+.splash-bg.show .splash-card{transform:translateY(0) scale(1)}
+.splash-hero{
+  background:linear-gradient(135deg,#0f4c75,#3282b8 60%,#45aaf2);
+  color:#fff;text-align:center;padding:26px 24px 22px;position:relative;overflow:hidden;
+}
+.splash-hero::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;background:rgba(255,255,255,.10);border-radius:50%}
+.splash-icon{font-size:2.2rem;margin-bottom:6px}
+.splash-hero h2{font-size:1.25rem;font-weight:700;letter-spacing:.2px}
+.splash-badge{display:inline-block;margin-top:8px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:4px 14px;border-radius:30px;font-size:.74rem;font-weight:600}
+.splash-body{padding:22px 26px;overflow-y:auto;flex:1;font-size:.9rem;color:#2c3e50}
+.splash-body p{margin-bottom:12px;line-height:1.65}
+.splash-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 16px}
+.splash-item{display:flex;gap:10px;align-items:flex-start;background:#f1f7fb;border:1px solid #dce8f1;border-radius:12px;padding:10px 12px;font-size:.8rem}
+.splash-item .ic{font-size:1.15rem;line-height:1}
+.splash-item small{color:#5a6b78}
+.splash-check{display:flex;align-items:center;gap:8px;font-size:.82rem;color:#5a6b78;cursor:pointer;user-select:none}
+.splash-check input{width:16px;height:16px;accent-color:var(--primary)}
+.splash-foot{padding:16px 26px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;background:#fbfdfe}
+.splash-btn{padding:13px 26px;font-size:.94rem}
+/* Tombol kecil di header untuk membuka lagi */
+.help-btn{
+  position:absolute;top:18px;right:18px;z-index:2;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  color:#fff;width:38px;height:38px;border-radius:50%;
+  cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;
+  transition:.2s;
+}
+.help-btn:hover{background:rgba(255,255,255,.32);transform:scale(1.05)}
+@media(max-width:560px){
+  .splash-list{grid-template-columns:1fr}
+  .splash-hero{padding:22px 18px 18px}
+  .splash-body{padding:18px}
+  .splash-foot{padding:14px 18px 18px}
+  .splash-foot .btn{width:100%}
+}
+
+/* ===== Print / PDF ===== */
+.print-only{display:none}
+@media print{
+  @page{size:A4;margin:14mm 12mm}
+  body{background:#fff;padding:0;font-size:11px;color:#000}
+  .container{max-width:none;margin:0}
+  .no-print,.header,.progress-wrap,.tabs,.note-info,#formContainer,.actions,.modal-bg{display:none !important}
+  .print-only{display:block !important}
+  .print-header{text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}
+  .print-header h1{font-size:15px;margin-bottom:2px}
+  .print-header h2{font-size:12px;font-weight:600;margin-bottom:2px}
+  .print-header p{font-size:10px;color:#333}
+  .print-meta{font-size:10px;margin:6px 0 12px;display:flex;justify-content:space-between}
+  .print-sec{margin:14px 0 6px;font-weight:700;font-size:12px;background:#e8eef3;padding:5px 8px;border-left:4px solid #0f4c75}
+  .print-sub{margin:10px 0 4px;font-weight:700;font-size:11px;color:#0f4c75}
+  .print-cat{margin:6px 0 3px;font-weight:600;font-size:10px;background:#f1f6fa;padding:3px 6px;border-radius:3px}
+  table.print-tbl{width:100%;border-collapse:collapse;margin-bottom:6px;font-size:9.5px}
+  table.print-tbl th,table.print-tbl td{border:1px solid #555;padding:3px 5px;vertical-align:top;text-align:left}
+  table.print-tbl th{background:#dfe9f1;font-weight:700}
+  table.print-tbl td.c{text-align:center;width:32px}
+  table.print-tbl td.s{text-align:center;width:38px;font-weight:700}
+  table.print-tbl td.st-ya{color:#1e8449}
+  table.print-tbl td.st-tidak{color:#c0392b}
+  .print-summary{margin-top:14px;border:2px solid #0f4c75;padding:8px 12px;border-radius:4px;font-size:10px}
+  .print-summary b{font-size:11px}
+  .print-summary .row{display:flex;justify-content:space-between;padding:1px 0;border-bottom:1px dotted #ccc}
+  .print-sign{margin-top:26px;display:flex;justify-content:space-between;font-size:10px;page-break-inside:avoid}
+  .print-sign .box{text-align:center;width:45%}
+  .print-sign .box .line{margin-top:44px;border-top:1px solid #000;padding-top:3px}
+  .print-note{font-size:9px;color:#555;margin-top:6px;font-style:italic}
+  .print-footer{position:fixed;bottom:5mm;left:0;right:0;text-align:center;font-size:8px;color:#666}
+  tr, .print-cat, .print-sub{page-break-inside:avoid}
+  .print-chart-title{font-weight:700;font-size:11px;margin:12px 0 6px;color:#0f4c75}
+  table.print-chart-tbl{width:100%;border-collapse:collapse;font-size:9.5px;margin-bottom:12px}
+  table.print-chart-tbl td{padding:4px 6px;vertical-align:middle;border-bottom:1px solid #e0e6ea}
+  table.print-chart-tbl td.label{width:36%;font-weight:600}
+  table.print-chart-tbl td.track{position:relative;height:14px;background:#eef2f5;border-radius:4px;overflow:hidden;padding:0}
+  table.print-chart-tbl td.track .fill-ya{position:absolute;left:0;top:0;bottom:0;background:#27ae60}
+  table.print-chart-tbl td.track .fill-tidak{position:absolute;top:0;bottom:0;background:#e74c3c}
+  table.print-chart-tbl td.pct{width:40px;text-align:right;font-weight:700}
+  table.print-chart-tbl td.cnt{width:56px;text-align:right;color:#555}
+  table.print-chart-tbl tr.total td{border-top:2px solid #0f4c75;border-bottom:none;padding-top:6px}
+  
+}
+  
+</style>
+</head>
+<body>
+<!-- ===== SPLASH / SAMBUTAN ===== -->
+<div class="splash-bg" id="splashBg">
+  <div class="splash-card" role="dialog" aria-modal="true" aria-labelledby="splashTitle">
+    <div class="splash-hero">
+      <div class="splash-icon">🏛️</div>
+      <h2 id="splashTitle">Instrumen Pengawasan BPD</h2>
+      <span class="splash-badge">Permendagri No. 73 Tahun 2020</span>
+    </div>
+
+    <div class="splash-body">
+      <p>
+        <b>Badan Permusyawaratan Desa (BPD)</b> memiliki fungsi pengawasan terhadap
+        <b>Pengelolaan Keuangan Desa</b> — mulai dari perencanaan, pelaksanaan, hingga
+        pelaporan dan pertanggungjawaban APB Desa.
+      </p>
+      <p>
+        Instrumen digital ini membantu BPD menilai keterpenuhan indikator pengawasan
+        secara <b>transparan, akuntabel, tertib, dan partisipatif</b>, sesuai amanat
+        <b>Permendagri No. 73 Tahun 2020</b> tentang Pengawasan Pengelolaan Keuangan Desa.
+      </p>
+
+      <div class="splash-list">
+        <div class="splash-item"><span class="ic">📋</span><div><b>4 Bagian Pengawasan</b><br><small>Perencanaan, Pelaksanaan, Laporan APBDes, dan Capaian Hasil</small></div></div>
+        <div class="splash-item"><span class="ic">✅</span><div><b>Penilaian Ya / Tidak</b><br><small>Setiap indikator disertai kolom catatan bukti pengawasan</small></div></div>
+        <div class="splash-item"><span class="ic">📊</span><div><b>Grafik & Laporan</b><br><small>Ketercapaian otomatis, ekspor CSV, dan cetak PDF</small></div></div>
+        <div class="splash-item"><span class="ic">💾</span><div><b>Tersimpan Otomatis</b><br><small>Data tersimpan di browser Anda, tanpa server</small></div></div>
+      </div>
+
+      <label class="splash-check">
+        <input type="checkbox" id="dontShowAgain">
+        <span>Jangan tampilkan lagi di perangkat ini</span>
+      </label>
+    </div>
+
+    <div class="splash-foot">
+      <button class="btn btn-primary splash-btn" id="splashStart">Lanjut &amp; Mulai Pengawasan →</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Instrumen Pengawasan BPD</h1>
+	<h2>Kecamatan Sirampog</h2>
+    <p>Digitalisasi Formulir Pengawasan Badan Permusyawaratan Desa</p>
+    <span class="badge">Permendagri No. 73 Tahun 2020</span>
+	<button class="help-btn no-print" id="helpBtn" title="Tentang pengawasan BPD">ℹ️</button>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-top"><span>Progres pengisian</span><span id="progressLabel">0 / 0</span></div>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+  </div>
+
+	<!-- PANEL GRAFIK -->
+	<div class="chart-panel no-print">
+	  <div class="chart-card">
+		<h3>Ketercapaian Keseluruhan</h3>
+		<div class="chart-box donut"><canvas id="donutChart"></canvas></div>
+		<div class="chart-legend" id="donutLegend"></div>
+	  </div>
+	  <div class="chart-card">
+		<h3>Ketercapaian per Bagian</h3>
+		<div class="chart-box bar"><canvas id="barChart"></canvas></div>
+	  </div>
+	</div>
+
+  <!-- TABS -->
+  <div class="tabs" id="tabs"></div>
+
+  <!-- INFO -->
+  <div class="note-info">
+    📌 Pilih <b>Ya</b> bila indikator terpenuhi, <b>Tidak</b> bila belum. Isian tersimpan otomatis di browser Anda (localStorage).
+  </div>
+
+  <!-- FORM -->
+  <div id="formContainer"></div>
+
+  <!-- ACTIONS -->
+	<div class="actions no-print">
+	  <button class="btn btn-danger" onclick="resetAll()">🗑️ Reset Semua</button>
+	  <button class="btn btn-outline" onclick="previewReport()">👁️ Pratinjau</button>
+	  <button class="btn btn-outline" onclick="exportCSV()">📊 Ekspor CSV</button>
+	  <button class="btn btn-outline" onclick="printPDF()">🖨️ Cetak PDF</button>
+	  <button class="btn btn-primary" onclick="exportReport()">⬇️ Unduh TXT</button>
+	</div>
+	
+	<!-- ===== MENU MOBILE (FAB) ===== -->
+	<div class="fab-menu no-print">
+	  <div class="fab-backdrop" id="fabBackdrop"></div>
+	  <div class="fab-panel" id="fabPanel">
+		<button class="fab-item" onclick="mobileAction(previewReport)"><span class="ic">👁️</span> Pratinjau</button>
+		<button class="fab-item" onclick="mobileAction(exportCSV)"><span class="ic">📊</span> Ekspor CSV</button>
+		<button class="fab-item" onclick="mobileAction(printPDF)"><span class="ic">🖨️</span> Cetak PDF</button>
+		<button class="fab-item" onclick="mobileAction(exportReport)"><span class="ic">⬇️</span> Unduh TXT</button>
+		<button class="fab-item danger" onclick="mobileAction(resetAll)"><span class="ic">🗑️</span> Reset Semua</button>
+	  </div>
+	  <button class="fab-toggle" id="fabToggle" title="Menu aksi">➕</button>
+	</div>
+
+	<!-- Area khusus cetak (tersembunyi di layar, tampil saat print) -->
+	<div id="printArea" class="print-only"></div>
+  
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Pratinjau Laporan Pengawasan</h3>
+      <button class="x-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body"><pre id="previewContent"></pre></div>
+    <div class="modal-foot">
+	  <button class="btn btn-outline" onclick="copyReport()">📋 Salin</button>
+	  <button class="btn btn-outline" onclick="exportCSV()">📊 CSV</button>
+	  <button class="btn btn-outline" onclick="printPDF();closeModal()">🖨️ Cetak</button>
+	  <button class="btn btn-primary" onclick="exportReport();closeModal()">⬇️ TXT</button>
+	</div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA INSTRUMEN (sesuai dokumen Pengawasan BPD.docx)
+   Struktur: bagian -> subKegiatan -> kategori -> indikator[]
+   ============================================================ */
+const INSTRUMEN = [
+  {
+    id:"A", title:"A. Perencanaan Kegiatan dan Anggaran",
+    sub:[
+      {
+        id:"A1", title:"A.1 Pengawasan Kegiatan Penyusunan RPJM Desa",
+        categories:{
+          "I. Indikator Masukan":[
+            "Desa memiliki salinan dokumen RPJMD dan Renstra perangkat daerah.",
+            "Desa memiliki dokumen RPJMD yang diterbitkan oleh bupati/wali kota.",
+            "Desa memiliki jadwal penyusunan RPJM Desa."
+          ],
+          "II. Indikator Proses":[
+            "Kepala Desa memahami seluruh tahapan proses penyusunan RPJM Desa.",
+            "Membentuk dan menetapkan tim penyusun dengan keputusan Kepala Desa.",
+            "Melakukan pembinaan dan pemantauan kegiatan pengkajian keadaan Desa (PKD) oleh tim penyusun.",
+            "Menghadiri kegiatan PKD.",
+            "Memantau dan/atau menghadiri rapat-rapat penyusunan rancangan RPJM Desa oleh tim penyusun.",
+            "Memberikan dukungan fasilitasi penyelenggaraan musyawarah Desa.",
+            "Hadir dan/atau mendampingi kegiatan musyawarah Desa.",
+            "Melakukan evaluasi dan verifikasi rancangan RPJM Desa.",
+            "Memimpin penyelenggaraan Musyawarah Perencanaan Pembangunan Desa.",
+            "Melakukan verifikasi rancangan akhir RPJM Desa.",
+            "Menyusun dan menyampaikan rancangan Perdes tentang RPJM Desa kepada Badan Permusyawaratan Desa.",
+            "Membahas dan menyepakati rancangan Peraturan Desa RPJM Desa bersama Badan Permusyawaratan Desa.",
+            "Menetapkan Peraturan Desa tentang RPJM Desa.",
+            "Menyampaikan Peraturan Desa tentang RPJM Desa kepada bupati/wali kota melalui camat.",
+            "Melakukan sosialisasi dan publikasi dokumen RPJM Desa kepada masyarakat."
+          ],
+          "III. Indikator Hasil":[
+            "Terdapat visi dan misi Kepala Desa.",
+            "Terdapat keputusan Kepala Desa tentang tim penyusun RPJM Desa.",
+            "Desa memiliki laporan hasil PKD dari tim penyusun.",
+            "Desa memiliki Perdes tentang RPJM Desa."
+          ],
+          "IV. Indikator Kualitas Hasil dan Proses":[
+            "Aktif mendorong peran serta warga masyarakat dan lembaga kemasyarakatan serta lembaga adat Desa dalam proses penyusunan RPJM Desa.",
+            "Mendampingi kegiatan PKD.",
+            "Terlibat aktif dalam rapat-rapat dengan tim penyusun.",
+            "Melakukan kerja-kerja koordinatif dengan berbagai pihak untuk memastikan dokumen RPJM Desa berkualitas."
+          ]
+        }
+      },
+      {
+        id:"A2", title:"A.2 Pengawasan Kegiatan Penyusunan RKP Desa",
+        categories:{
+          "I. Indikator Masukan":[
+            "Desa memiliki salinan Renja perangkat daerah.",
+            "Desa memiliki salinan Pagu Indikatif Desa.",
+            "Desa memiliki salinan Peraturan Kepala Daerah tentang Pengelolaan Keuangan Desa dan kewenangan Desa.",
+            "Desa memiliki Peraturan Desa terkait kewenangan Desa.",
+            "Desa memiliki dokumen Profil Desa."
+          ],
+          "II. Indikator Proses":[
+            "Kepala Desa memahami seluruh tahapan proses penyusunan RKP Desa.",
+            "Membentuk dan menetapkan tim penyusun dengan keputusan Kepala Desa.",
+            "Melakukan pembinaan dan pemantauan tahapan kegiatan oleh tim penyusun.",
+            "Memantau rapat-rapat penyusunan rancangan RKP Desa oleh tim penyusun.",
+            "Memberikan dukungan fasilitasi penyelenggaraan musyawarah Desa.",
+            "Menghadiri kegiatan musyawarah Desa.",
+            "Melakukan evaluasi dan verifikasi rancangan RKP Desa.",
+            "Memimpin penyelenggaraan musyawarah perencanaan pembangunan Desa.",
+            "Melakukan verifikasi rancangan akhir RKP Desa.",
+            "Menyusun dan menyampaikan rancangan Perdes tentang RKP Desa kepada Badan Permusyawaratan Desa.",
+            "Membahas dan menyepakati rancangan Peraturan Desa RKP Desa bersama Badan Permusyawaratan Desa.",
+            "Menetapkan Peraturan Desa tentang RKP Desa.",
+            "Menyampaikan Peraturan Desa tentang RKP Desa kepada bupati/wali kota melalui camat.",
+            "Melakukan sosialisasi dan publikasi dokumen RKP Desa kepada masyarakat.",
+            "Dalam hal terjadi perubahan RKP Desa, dilakukan melalui musyawarah perencanaan pembangunan Desa khusus.",
+            "Membentuk dan menetapkan tim penyusun dengan keputusan Kepala Desa."
+          ],
+          "III. Indikator Hasil":[
+            "Terdapat keputusan Kepala Desa tentang tim penyusun RKP Desa.",
+            "Desa memiliki Peraturan Desa tentang RKP Desa.",
+            "Desa memiliki Daftar Usulan RKP Desa."
+          ],
+          "IV. Indikator Kualitas Hasil dan Proses":[
+            "Aktif mendorong peran serta warga masyarakat dan lembaga kemasyarakatan serta lembaga adat Desa.",
+            "Terlibat aktif dalam rapat-rapat dengan tim penyusun.",
+            "Melakukan kerja-kerja koordinatif dengan berbagai pihak untuk memastikan dokumen RKP Desa berkualitas."
+          ]
+        }
+      },
+      {
+        id:"A3", title:"A.3 Pengawasan Kegiatan Penyusunan APB Desa",
+        categories:{
+          "I. Indikator Masukan":[
+            "Desa memiliki salinan Peraturan Kepala Daerah tentang Pengelolaan Keuangan Desa.",
+            "Desa memiliki salinan Peraturan Kepala Daerah tentang pengadaan barang/jasa di Desa.",
+            "Desa memiliki Perdes mengenai RKP Desa."
+          ],
+          "II. Indikator Proses":[
+            "Memastikan penyusunan rancangan APB Desa sesuai dengan kegiatan yang telah ditetapkan dalam RKP Desa.",
+            "Melakukan pencermatan rancangan APB Desa sesuai dengan pedoman dan dokumen acuan.",
+            "Menyampaikan rancangan APB Desa dan rancangan Peraturan Desa tentang APB Desa dengan Badan Permusyawaratan Desa.",
+            "Melakukan pembahasan dan penyepakatan rancangan Peraturan Desa tentang APB Desa dengan Badan Permusyawaratan Desa.",
+            "Menyampaikan rancangan Peraturan Desa tentang APB Desa hasil pembahasan dan penyepakatan dengan Badan Permusyawaratan Desa kepada bupati/wali kota melalui camat untuk dievaluasi.",
+            "Melakukan tindak lanjut sesuai hasil evaluasi camat.",
+            "Melakukan penetapan Peraturan Desa tentang APB Desa sesuai dengan hasil evaluasi camat.",
+            "Melakukan sosialisasi dan penyebarluasan informasi."
+          ],
+          "III. Indikator Hasil":[
+            "Desa memiliki Peraturan Desa tentang APB Desa sesuai dengan hasil pembahasan dan penyepakatan bersama Badan Permusyawaratan Desa dan hasil evaluasi camat.",
+            "Peraturan Desa tentang APB Desa diterbitkan dan diundangkan dalam lembaran Desa paling lambat tanggal 31 Desember tahun berjalan.",
+            "Desa memiliki proposal kegiatan dan RAB Detail untuk setiap kegiatan dalam APB Desa."
+          ],
+          "IV. Indikator Kualitas Hasil dan Proses":[
+            "Melakukan pengendalian penyusunan APB Desa sesuai dengan target waktu dan dokumen sumber.",
+            "Terbuka terhadap masukan dari masyarakat, Badan Permusyawaratan Desa dan kelembagaan Desa lainnya.",
+            "Melakukan publikasi APB Desa dalam media-media informasi publik Desa."
+          ]
+        }
+      },
+      {
+        id:"A4", title:"A.4 Pengawasan Kegiatan Perencanaan Sumber Pendapatan Desa",
+        categories:{
+          "Indikator":[
+            "Desa memiliki Buku Inventaris dan aset Desa.",
+            "Melakukan inventarisasi aset Desa.",
+            "Melakukan pengawasan dan pengendalian aset Desa.",
+            "Memiliki dokumen pencatatan atas penggunaan, pemanfaatan, penghapusan dan pemindahtanganan aset Desa.",
+            "Menetapkan kebijakan pengelolaan aset Desa melalui Peraturan Desa.",
+            "Menetapkan status penggunaan aset Desa dengan keputusan Kepala Desa.",
+            "Melakukan pengelolaan atas hasil pemanfaatan aset Desa secara transparan dan akuntabel dan dicatat dalam pendapatan Desa lainnya.",
+            "Aktif melakukan upaya-upaya kerjasama Desa.",
+            "Memiliki rencana sumber pendapatan Desa tahunan yang aktual berdasarkan dokumen sumber yang dapat dipertanggungjawabkan.",
+            "Dalam penetapan kebijakan penambahan dan penghapusan aset Desa selalu dibahas dalam musyawarah Desa.",
+            "Dalam penetapan kebijakan pengelolaan aset Desa selalu dibahas dan dikonsultasikan dengan Badan Permusyawaratan Desa.",
+            "Memiliki penetapan kebijakan dalam pengelolaan BUM Desa sesuai dengan ketentuan.",
+            "Memiliki dokumen analisis kelayakan penyertaan modal kepada BUM Desa."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    id:"B", title:"B. Pelaksanaan Kegiatan",
+    sub:[
+      {
+        id:"B1", title:"B.1 Pengawasan Pelaksanaan Kegiatan",
+        categories:{
+          "I. Indikator Masukan":[
+            "Desa memiliki salinan Peraturan Kepala Daerah tentang pengadaan barang dan jasa di Desa.",
+            "Desa memiliki instrumen administrasi Pengelolaan Keuangan Desa."
+          ],
+          "II. Indikator Proses":[
+            "Penetapan kebijakan pelaksanaan kegiatan yang memanfaatkan sumber daya alam setempat, tenaga kerja masyarakat dan tenaga ahli yang membidangi.",
+            "Menetapkan Pelaksana Pengelolaan Keuangan Desa (PPKD).",
+            "Memastikan PPKD melaksanakan tugas dan fungsinya sesuai ketentuan.",
+            "Menetapkan Tim Pelaksana Kegiatan (TPK) yang diusulkan pada saat penyusunan RKP Desa.",
+            "Memastikan TPK memiliki rencana kerja dan terpantau.",
+            "Melakukan sosialisasi pelaksanaan kegiatan melalui musyawarah Desa.",
+            "Melaksanakan koordinasi pelaksanaan pembangunan Desa dengan lembaga kemasyarakatan Desa maupun masyarakat Desa.",
+            "Memberikan dukungan fasilitasi pembekalan kepada Pelaksana Pengelola Keuangan Desa dan TPK.",
+            "Memastikan, memantau dan mengorganisasikan kesiapan dukungan administrasi pelaksanaan kegiatan oleh TPK.",
+            "Memantau dan memastikan pengadaan tenaga kerja oleh TPK menggunakan sumberdaya masyarakat Desa.",
+            "Memantau dan memastikan kegiatan pengadaan barang dan jasa sesuai dengan prosedur dan ketentuan serta memanfaatkan sumber daya yang ada di Desa.",
+            "Memantau dan mengendalikan pelaksanaan swadaya, gotong royong dan hibah dari masyarakat yang tertib administrasi.",
+            "Melakukan rapat-rapat kerja dengan TPK.",
+            "Melakukan pemeriksaan kegiatan infrastruktur dan kegiatan lainnya.",
+            "Melakukan pengelolaan pengaduan masyarakat.",
+            "Menyelenggarakan musyawarah pelaksanaan kegiatan dalam rangka pelaporan dan pertanggungjawaban.",
+            "Mengorganisasikan dan mengendalikan laporan realisasi APB Desa.",
+            "Mengupayakan pendampingan teknis dari perangkat daerah terkait maupun Tenaga Ahli untuk kegiatan yang memerlukan keahlian teknis.",
+            "Memiliki rencana kerja pemeliharaan dan pelestarian kegiatan bersama masyarakat.",
+            "Melakukan koordinasi kepada para pihak bila terjadi perubahan kegiatan.",
+            "Menerbitkan keputusan Kepala Desa tentang perubahan kegiatan."
+          ],
+          "III. Indikator Hasil":[
+            "Pelaksanaan kegiatan sesuai dengan yang tercantum dalam APB Desa dan proposal kegiatan maupun RAB.",
+            "Melakukan laporan rutin kepada Pemerintah Daerah untuk kegiatan yang bersifat penugasan.",
+            "Memiliki rencana kerja pemeliharaan kegiatan.",
+            "Berita acara dan surat keputusan Kepala Desa tentang perubahan kegiatan."
+          ],
+          "IV. Indikator Kualitas Hasil dan Proses":[
+            "Pelaksanaan kegiatan menggunakan tenaga kerja dan alat bahan yang ada di Desa setempat.",
+            "Pelaksanaan kegiatan terbuka dan diketahui oleh masyarakat Desa.",
+            "Kualitas hasil pekerjaan memenuhi spek teknis yang dipersyaratkan.",
+            "Terdapat bukti hasil pemeriksaan oleh APIP.",
+            "Selalu dilakukan rapat evaluasi pelaksanaan kegiatan secara rutin dan berkala."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    id:"C", title:"C. Laporan Pelaksanaan APB Desa",
+    sub:[
+      {
+        id:"C1", title:"C.1 Pengawasan Laporan Pelaksanaan APB Desa",
+        categories:{
+          "Indikator Utama":[
+            "Menyampaikan laporan sesuai dengan format standar yang diatur dengan peraturan perundang-undangan.",
+            "Menyampaikan laporan yang benar didukung oleh data yang dapat dipertanggungjawabkan.",
+            "Menyampaikan laporan sesuai dengan target waktu yang telah ditetapkan oleh undang-undang.",
+            "Menyampaikan informasi kepada masyarakat Desa secara terbuka."
+          ],
+          "Sub-Informasi Terbuka (poin 4)":[
+            "APB Desa.",
+            "Pelaksana kegiatan anggaran dan tim yang melaksanakan kegiatan.",
+            "Realisasi APB Desa.",
+            "Realisasi kegiatan.",
+            "Kegiatan yang belum selesai dan/atau tidak terlaksana.",
+            "Sisa anggaran."
+          ],
+          "Indikator Lanjutan":[
+            "Melakukan publikasi laporan pada media-media yang ada di masyarakat maupun dengan teknologi informasi yang ada di Desa.",
+            "Memberikan respon dan penyelesaian terhadap pengaduan yang disampaikan masyarakat.",
+            "Menyampaikan laporan realisasi pelaksanaan APB Desa semester pertama.",
+            "Menyampaikan laporan pertanggungjawaban realisasi pelaksanaan APB Desa.",
+            "Menyampaikan laporan hasil penanganan masalah."
+          ]
+        }
+      }
+    ]
+  }
+];
+
+/* ============================================================
+   STATE & STORAGE
+   ============================================================ */
+const STORE_KEY = "bpd_instrumen_v2";
+let state = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+let activeTab = INSTRUMEN[0].id;
+
+function saveState(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+/* ============================================================
+   RENDER TABS
+   ============================================================ */
+function renderTabs(){
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = "";
+  INSTRUMEN.forEach(sec => {
+    const b = document.createElement("button");
+    b.className = "tab-btn" + (sec.id === activeTab ? " active" : "");
+    b.textContent = sec.title;
+    b.onclick = () => { activeTab = sec.id; renderTabs(); renderForm(); };
+    tabs.appendChild(b);
+  });
+}
+
+/* ============================================================
+   RENDER FORM
+   ============================================================ */
+function renderForm(){
+  const sec = INSTRUMEN.find(s => s.id === activeTab);
+  const wrap = document.getElementById("formContainer");
+  wrap.innerHTML = "";
+
+  sec.sub.forEach(sub => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `<h2>${sub.title}</h2>`;
+
+    Object.keys(sub.categories).forEach(catName => {
+      const items = sub.categories[catName];
+      const g = document.createElement("div");
+      g.className = "group";
+      g.innerHTML = `<h3>${catName}</h3>`;
+
+      items.forEach((text, idx) => {
+        const key = `${sub.id}::${catName}::${idx}`;
+        const val = state[key] || { v:null, note:"" };
+        const div = document.createElement("div");
+        div.className = "indicator";
+        div.innerHTML = `
+          <div class="ind-text"><span class="num">${idx+1}</span><span>${text}</span></div>
+          <div class="controls">
+            <label class="opt ${val.v==='ya'?'sel-ya':''}" data-key="${key}" data-val="ya">
+              <input type="radio" name="r_${key}" ${val.v==='ya'?'checked':''}> <span class="dot"></span> Ya
+            </label>
+            <label class="opt ${val.v==='tidak'?'sel-tidak':''}" data-key="${key}" data-val="tidak">
+              <input type="radio" name="r_${key}" ${val.v==='tidak'?'checked':''}> <span class="dot"></span> Tidak
+            </label>
+          </div>
+          <textarea data-key="${key}" placeholder="Catatan pengawasan (dokumen/bukti/keterangan)...">${val.note||''}</textarea>
+        `;
+        g.appendChild(div);
+      });
+      card.appendChild(g);
+    });
+    wrap.appendChild(card);
+  });
+
+  bindEvents();
+  updateProgress();
+  renderCharts(); 
+}
+
+/* ============================================================
+   EVENT BINDING
+   ============================================================ */
+function bindEvents(){
+  // Handler untuk radio (klik label akan memicu input)
+  document.querySelectorAll('.opt input[type="radio"]').forEach(inp => {
+    inp.onclick = (e) => {
+      e.stopPropagation();
+      const label = inp.closest('.opt');
+      const key = label.dataset.key;
+      const val = label.dataset.val;
+      const prev = state[key] ? state[key].v : null;
+
+      if(prev === val){
+        // klik ulang → batalkan pilihan
+        state[key] = { v:null, note:(state[key]&&state[key].note)||"" };
+      } else {
+        state[key] = { v:val, note:(state[key]&&state[key].note)||"" };
+      }
+      saveState();
+      refreshOptVisuals(key);
+      updateProgress();
+    };
+  });
+
+  // Handler textarea
+  document.querySelectorAll("textarea[data-key]").forEach(t => {
+    t.oninput = () => {
+      const key = t.dataset.key;
+      if(!state[key]) state[key] = { v:null, note:"" };
+      state[key].note = t.value;
+      saveState();
+      updateProgress();
+	  renderCharts(); 
+    };
+  });
+}
+
+function refreshOptVisuals(key){
+  document.querySelectorAll('.opt').forEach(o => {
+    if(o.dataset.key !== key) return;
+    o.classList.remove("sel-ya","sel-tidak");
+    const cur = state[key] ? state[key].v : null;
+    if(cur === o.dataset.val){
+      o.classList.add(o.dataset.val === 'ya' ? 'sel-ya' : 'sel-tidak');
+    }
+    const inp = o.querySelector('input');
+    if(inp) inp.checked = (cur === o.dataset.val);
+  });
+}
+
+/* ============================================================
+   PROGRESS
+   ============================================================ */
+function allItems(){
+  const list = [];
+  INSTRUMEN.forEach(sec=>{
+    sec.sub.forEach(sub=>{
+      Object.keys(sub.categories).forEach(catName=>{
+        sub.categories[catName].forEach((text, idx)=>{
+          list.push({ key:`${sub.id}::${catName}::${idx}`, text, sub:sub.title, cat:catName });
+        });
+      });
+    });
+  });
+  return list;
+}
+
+function updateProgress(){
+  const items = allItems();
+  const filled = items.filter(it => state[it.key] && state[it.key].v).length;
+  const pct = items.length ? Math.round(filled/items.length*100) : 0;
+  document.getElementById("barFill").style.width = pct + "%";
+  document.getElementById("progressLabel").textContent = `${filled} / ${items.length} (${pct}%)`;
+}
+
+/* ============================================================
+   GRAFIK KETERCAPAIAN
+   ============================================================ */
+let donutChartInstance = null;
+let barChartInstance = null;
+
+function computeStats(){
+  // per bagian
+  const perSection = INSTRUMEN.map(sec => {
+    let total=0, ya=0, tidak=0, kosong=0;
+    sec.sub.forEach(sub=>{
+      Object.keys(sub.categories).forEach(catName=>{
+        sub.categories[catName].forEach((text, idx)=>{
+          const key = `${sub.id}::${catName}::${idx}`;
+          const s = state[key] || { v:null };
+          total++;
+          if(s.v==='ya') ya++;
+          else if(s.v==='tidak') tidak++;
+          else kosong++;
+        });
+      });
+    });
+    return {
+      id: sec.id,
+      label: sec.title.replace(/^[A-Z]\.\s*/, ""), // buang "A. " di depan
+      short: sec.id,
+      total, ya, tidak, kosong,
+      persen: total ? Math.round(ya/total*100) : 0
+    };
+  });
+  const agg = perSection.reduce((a,s)=>({
+    total:a.total+s.total, ya:a.ya+s.ya,
+    tidak:a.tidak+s.tidak, kosong:a.kosong+s.kosong
+  }), {total:0,ya:0,tidak:0,kosong:0});
+  agg.persen = agg.total ? Math.round(agg.ya/agg.total*100) : 0;
+  return { perSection, agg };
+}
+
+function renderCharts(){
+  if(typeof Chart === 'undefined') return; // CDN belum termuat
+  const { perSection, agg } = computeStats();
+
+  // --- Donut keseluruhan ---
+  const donutCtx = document.getElementById("donutChart");
+  if(donutCtx){
+    const data = {
+      labels: ["Terpenuhi (Ya)", "Tidak Terpenuhi", "Belum Diisi"],
+      datasets: [{
+        data: [agg.ya, agg.tidak, agg.kosong],
+        backgroundColor: ["#27ae60", "#e74c3c", "#c8d2da"],
+        borderColor: "#fff",
+        borderWidth: 2
+      }]
+    };
+    const opts = {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "62%",
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const v = ctx.parsed;
+              const pct = agg.total ? Math.round(v/agg.total*100) : 0;
+              return ` ${ctx.label}: ${v} (${pct}%)`;
+            }
+          }
+        }
+      }
+    };
+    if(donutChartInstance){ donutChartInstance.data = data; donutChartInstance.update(); }
+    else { donutChartInstance = new Chart(donutCtx, {type:"doughnut", data, options:opts}); }
+  }
+
+  // Legend manual (menampilkan angka)
+  const lg = document.getElementById("donutLegend");
+  if(lg){
+    lg.innerHTML = `
+      <span><i style="background:#27ae60"></i> Ya: <b>${agg.ya}</b></span>
+      <span><i style="background:#e74c3c"></i> Tidak: <b>${agg.tidak}</b></span>
+      <span><i style="background:#c8d2da"></i> Belum: <b>${agg.kosong}</b></span>
+      <span style="margin-left:auto;color:var(--primary);font-weight:700">
+        ${agg.persen}% terpenuhi
+      </span>
+    `;
+  }
+
+  // --- Bar per bagian ---
+  const barCtx = document.getElementById("barChart");
+  if(barCtx){
+    const labels = perSection.map(s => `${s.short}. ${s.label.length>22 ? s.label.slice(0,22)+"…" : s.label}`);
+    const dataYa = perSection.map(s => s.ya);
+    const dataTidak = perSection.map(s => s.tidak);
+    const dataKosong = perSection.map(s => s.kosong);
+    const data = {
+      labels,
+      datasets: [
+        { label:"Ya",     data:dataYa,     backgroundColor:"#27ae60", borderRadius:4, stack:"s" },
+        { label:"Tidak",  data:dataTidak,  backgroundColor:"#e74c3c", borderRadius:4, stack:"s" },
+        { label:"Belum",  data:dataKosong, backgroundColor:"#c8d2da", borderRadius:4, stack:"s" }
+      ]
+    };
+    const opts = {
+      responsive:true,
+      maintainAspectRatio:false,
+      indexAxis:"y",
+      scales: {
+        x:{ stacked:true, beginAtZero:true, grid:{ color:"#eef2f5" }, ticks:{ font:{size:10} } },
+        y:{ stacked:true, grid:{ display:false }, ticks:{ font:{size:10} } }
+      },
+      plugins: {
+        legend: { position:"bottom", labels:{ boxWidth:12, font:{size:10} } },
+        tooltip: {
+          callbacks: {
+            afterBody: (items) => {
+              const idx = items[0].dataIndex;
+              const s = perSection[idx];
+              return `Keterpenuhan: ${s.persen}% (${s.ya}/${s.total})`;
+            }
+          }
+        }
+      }
+    };
+    if(barChartInstance){ barChartInstance.data = data; barChartInstance.update(); }
+    else { barChartInstance = new Chart(barCtx, {type:"bar", data, options:opts}); }
+  }
+}
+
+/* ============================================================
+   BUILD REPORT
+   ============================================================ */
+function buildReport(){
+  let out = "";
+  out += "LAPORAN HASIL PENGAWASAN BADAN PERMUSYAWARATAN DESA (BPD)\n";
+  out += "Berdasarkan Permendagri No. 73 Tahun 2020 tentang Pengawasan Pengelolaan Keuangan Desa\n";
+  out += "Tanggal Cetak: " + new Date().toLocaleString('id-ID') + "\n";
+  out += "=".repeat(60) + "\n\n";
+
+  let total=0, ya=0, tidak=0, kosong=0, catatan=0;
+
+  INSTRUMEN.forEach(sec=>{
+    out += `\n### ${sec.title}\n`;
+    sec.sub.forEach(sub=>{
+      out += `\n--- ${sub.title} ---\n`;
+      Object.keys(sub.categories).forEach(catName=>{
+        out += `\n[${catName}]\n`;
+        sub.categories[catName].forEach((text, idx)=>{
+          const key = `${sub.id}::${catName}::${idx}`;
+          const s = state[key] || { v:null, note:"" };
+          const status = s.v==='ya'?'YA': s.v==='tidak'?'TIDAK':'BELUM';
+          total++;
+          if(s.v==='ya') ya++;
+          else if(s.v==='tidak') tidak++;
+          else kosong++;
+          if(s.note && s.note.trim()) catatan++;
+          out += `  ${idx+1}. [${status}] ${text}\n`;
+          if(s.note && s.note.trim()) out += `     Catatan: ${s.note.trim()}\n`;
+        });
+      });
+    });
+  });
+
+  out += "\n" + "=".repeat(60) + "\n";
+  out += "RINGKASAN:\n";
+  out += `  Total Indikator      : ${total}\n`;
+  out += `  Terpenuhi (Ya)       : ${ya}\n`;
+  out += `  Tidak Terpenuhi      : ${tidak}\n`;
+  out += `  Belum Diisi          : ${kosong}\n`;
+  out += `  Indikator dgn Catatan: ${catatan}\n`;
+  out += "\nDokumen dihasilkan secara digital. Sah untuk keperluan internal BPD.\n";
+  return out;
+}
+
+/* ============================================================
+   PREVIEW / EXPORT / RESET
+   ============================================================ */
+function previewReport(){
+  document.getElementById("previewContent").textContent = buildReport();
+  document.getElementById("modalBg").classList.add("show");
+}
+function closeModal(){ document.getElementById("modalBg").classList.remove("show"); }
+function copyReport(){
+  navigator.clipboard.writeText(buildReport()).then(()=>{
+    alert("Laporan disalin ke clipboard.");
+  }).catch(()=>alert("Gagal menyalin. Silakan salin manual dari pratinjau."));
+}
+function exportReport(){
+  const blob = new Blob([buildReport()], {type:"text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Laporan_Pengawasan_BPD_${new Date().toISOString().slice(0,10)}.txt`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function resetAll(){
+  if(!confirm("Hapus SEMUA data pengawasan yang telah diisi?")) return;
+  state = {}; saveState();
+  renderForm(); updateProgress();
+  renderCharts(); 
+}
+
+/* ============================================================
+   EKSPOR CSV
+   ============================================================ */
+function exportCSV(){
+  const rows = [];
+  // BOM + header
+  rows.push(["Bagian","Sub-Kegiatan","Kategori","No","Indikator","Status","Catatan"]);
+
+  let total=0, ya=0, tidak=0, kosong=0;
+
+  INSTRUMEN.forEach(sec=>{
+    sec.sub.forEach(sub=>{
+      Object.keys(sub.categories).forEach(catName=>{
+        sub.categories[catName].forEach((text, idx)=>{
+          const key = `${sub.id}::${catName}::${idx}`;
+          const s = state[key] || { v:null, note:"" };
+          let status = "BELUM";
+          if(s.v === 'ya'){ status = "YA"; ya++; }
+          else if(s.v === 'tidak'){ status = "TIDAK"; tidak++; }
+          else kosong++;
+          total++;
+          rows.push([
+            sec.title,
+            sub.title,
+            catName,
+            String(idx+1),
+            text,
+            status,
+            (s.note || "").trim()
+          ]);
+        });
+      });
+    });
+  });
+
+  // Ringkasan di bawah
+  rows.push([]);
+  rows.push(["RINGKASAN"]);
+  rows.push(["Total Indikator", String(total)]);
+  rows.push(["Terpenuhi (Ya)", String(ya)]);
+  rows.push(["Tidak Terpenuhi", String(tidak)]);
+  rows.push(["Belum Diisi", String(kosong)]);
+  rows.push(["Tanggal Cetak", new Date().toLocaleString('id-ID')]);
+
+  const csv = rows.map(r =>
+    r.map(cell => {
+      const v = String(cell == null ? "" : cell);
+      // escape: bungkus kutip ganda bila ada ; " newline
+      if(/[;"\n\r]/.test(v)){
+        return '"' + v.replace(/"/g,'""') + '"';
+      }
+      return v;
+    }).join(";")
+  ).join("\r\n");
+
+  // BOM agar Excel membaca UTF-8 dengan benar
+  const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Instrumen_Pengawasan_BPD_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ============================================================
+   CETAK PDF
+   ============================================================ */
+function printPDF(){
+  buildPrintArea();
+  // beri jeda singkat agar DOM printArea ter-render
+  setTimeout(()=>window.print(), 120);
+}
+
+function buildPrintArea(){
+  const area = document.getElementById("printArea");
+  let ya=0, tidak=0, kosong=0, total=0;
+
+  let html = `
+    <div class="print-header">
+      <h1>LAPORAN HASIL PENGAWASAN</h1>
+      <h2>BADAN PERMUSYAWARATAN DESA (BPD)</h2>
+	  <h2>DESA KALIGIRI</h2>
+      <p>Berdasarkan Permendagri No. 73 Tahun 2020 tentang Pengawasan Pengelolaan Keuangan Desa</p>
+    </div>
+    <div class="print-meta">
+      <span><b>Tanggal Cetak:</b> ${new Date().toLocaleString('id-ID')}</span>
+      <span><b>Desa:</b> Kaligiri &nbsp; <b>Kecamatan:</b> Sirampog </span>
+    </div>
+  `;
+  
+  // --- GRAFIK RINGKAS UNTUK CETAK ---
+  const { perSection, agg } = computeStats();
+  html += `<div class="print-chart-title">GRAFIK KETERCAPAIAN PER BAGIAN</div>`;
+  html += `<table class="print-chart-tbl">`;
+  perSection.forEach(s => {
+    const yaPct = s.total ? Math.round(s.ya/s.total*100) : 0;
+    const tidakPct = s.total ? Math.round(s.tidak/s.total*100) : 0;
+    html += `
+      <tr>
+        <td class="label">${escapeHtml(s.short)}. ${escapeHtml(s.label)}</td>
+        <td class="track">
+          <div class="fill-ya" style="width:${yaPct}%"></div>
+          <div class="fill-tidak" style="width:${tidakPct}%"></div>
+        </td>
+        <td class="pct">${yaPct}%</td>
+        <td class="cnt">${s.ya}/${s.total}</td>
+      </tr>`;
+  });
+  html += `
+    <tr class="total">
+      <td class="label"><b>TOTAL KESELURUHAN</b></td>
+      <td class="track">
+        <div class="fill-ya" style="width:${agg.persen}%"></div>
+        <div class="fill-tidak" style="width:${agg.total?Math.round(agg.tidak/agg.total*100):0}%"></div>
+      </td>
+      <td class="pct"><b>${agg.persen}%</b></td>
+      <td class="cnt"><b>${agg.ya}/${agg.total}</b></td>
+    </tr>
+  </table>`;
+
+  INSTRUMEN.forEach(sec=>{
+    html += `<div class="print-sec">${sec.title}</div>`;
+    sec.sub.forEach(sub=>{
+      html += `<div class="print-sub">${sub.title}</div>`;
+      Object.keys(sub.categories).forEach(catName=>{
+        html += `<div class="print-cat">${catName}</div>`;
+        html += `<table class="print-tbl">
+          <thead><tr>
+            <th style="width:32px">No</th>
+            <th>Indikator Kinerja</th>
+            <th style="width:34px">Ya</th>
+            <th style="width:44px">Tidak</th>
+            <th style="width:26%">Catatan</th>
+          </tr></thead><tbody>`;
+        sub.categories[catName].forEach((text, idx)=>{
+          const key = `${sub.id}::${catName}::${idx}`;
+          const s = state[key] || { v:null, note:"" };
+          const isYa = s.v === 'ya';
+          const isTidak = s.v === 'tidak';
+          if(isYa) ya++; else if(isTidak) tidak++; else kosong++;
+          total++;
+          html += `<tr>
+            <td class="c">${idx+1}</td>
+            <td>${escapeHtml(text)}</td>
+            <td class="s ${isYa?'st-ya':''}">${isYa?'✔':''}</td>
+            <td class="s ${isTidak?'st-tidak':''}">${isTidak?'✔':''}</td>
+            <td>${escapeHtml(s.note||'') || '&nbsp;'}</td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+      });
+    });
+  });
+
+  html += `
+    <div class="print-summary">
+      <b>RINGKASAN HASIL PENGAWASAN</b>
+      <div class="row"><span>Total Indikator</span><span>${total}</span></div>
+      <div class="row"><span>Terpenuhi (Ya)</span><span>${ya}</span></div>
+      <div class="row"><span>Tidak Terpenuhi (Tidak)</span><span>${tidak}</span></div>
+      <div class="row"><span>Belum Diisi</span><span>${kosong}</span></div>
+      <div class="row"><span>Persentase Keterpenuhan</span><span>${total?Math.round(ya/total*100):0}%</span></div>
+    </div>
+    <div class="print-sign">
+      <div class="box">
+        Mengetahui,<br>Ketua BPD
+        <div class="line">(......................................)</div>
+      </div>
+      <div class="box">
+        ................, ${new Date().toLocaleDateString('id-ID')}<br>Anggota BPD
+        <div class="line">(......................................)</div>
+      </div>
+    </div>
+    <div class="print-note">Dokumen ini dihasilkan secara digital dari Instrumen Pengawasan BPD berbasis Permendagri No. 73 Tahun 2020.</div>
+    <div class="print-footer">Halaman dicetak dari Aplikasi Instrumen Pengawasan BPD</div>
+  `;
+
+  area.innerHTML = html;
+}
+
+function escapeHtml(str){
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+
+/* ============================================================
+   SPLASH / SAMBUTAN
+   ============================================================ */
+const SPLASH_KEY = "bpd_splash_hidden_v1";
+
+function openSplash(){
+  const el = document.getElementById("splashBg");
+  if(!el) return;
+  // reset checkbox tiap kali dibuka manual
+  document.getElementById("dontShowAgain").checked =
+    localStorage.getItem(SPLASH_KEY) === "1";
+  el.classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function closeSplash(){
+  const el = document.getElementById("splashBg");
+  if(!el) return;
+  const dontShow = document.getElementById("dontShowAgain").checked;
+  if(dontShow) localStorage.setItem(SPLASH_KEY, "1");
+  else localStorage.removeItem(SPLASH_KEY);
+  el.classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+function initSplash(){
+  const startBtn = document.getElementById("splashStart");
+  const helpBtn  = document.getElementById("helpBtn");
+  const bg       = document.getElementById("splashBg");
+
+  if(startBtn) startBtn.onclick = closeSplash;
+  if(helpBtn)  helpBtn.onclick  = openSplash;
+
+  // klik di luar kartu = tutup
+  if(bg){
+    bg.addEventListener("click", (e) => {
+      if(e.target === bg) closeSplash();
+    });
+  }
+
+  // tekan Esc = tutup
+  document.addEventListener("keydown", (e) => {
+    if(e.key === "Escape" && bg && bg.classList.contains("show")) closeSplash();
+  });
+
+  // Tampilkan otomatis jika belum disembunyikan
+  if(localStorage.getItem(SPLASH_KEY) !== "1"){
+    openSplash();
+  }
+}
+
+/* ============================================================
+   MENU MOBILE (FAB)
+   ============================================================ */
+function initFabMenu(){
+  const toggle   = document.getElementById("fabToggle");
+  const backdrop = document.getElementById("fabBackdrop");
+  const panel    = document.getElementById("fabPanel");
+  if(!toggle || !panel) return;
+
+  function open(){
+    backdrop.classList.add("show");
+    panel.classList.add("show");
+    toggle.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function close(){
+    backdrop.classList.remove("show");
+    panel.classList.remove("show");
+    toggle.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+  toggle.onclick = () => panel.classList.contains("show") ? close() : open();
+  backdrop.onclick = close;
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape" && panel.classList.contains("show")) close();
+  });
+
+  window._closeFab = close;
+}
+
+// Jalankan aksi lalu tutup menu
+function mobileAction(fn){
+  if(window._closeFab) window._closeFab();
+  if(typeof fn === "function") fn();
+}
+/* ============================================================
+   INIT
+   ============================================================ */
+renderTabs();
+renderForm();
+window.addEventListener("load", () => renderCharts());
+initSplash(); 
+initFabMenu();
+
+</script>
+</body>
+</html>
